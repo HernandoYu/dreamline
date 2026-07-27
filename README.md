@@ -8,7 +8,7 @@
 
 ## 开发
 
-需要 Node.js 18+。
+需要 Node.js 22+（Cloudflare 部署用的 Wrangler 也要求 22+）。
 
 ```bash
 npm install
