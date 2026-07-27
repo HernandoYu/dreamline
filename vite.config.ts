@@ -1,10 +1,25 @@
+import { copyFileSync, existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
+/** Cloudflare Pages SPA fallback without _redirects (avoids infinite-loop rule). */
+function cloudflareSpaFallback() {
+  return {
+    name: 'cloudflare-spa-fallback',
+    closeBundle() {
+      const index = resolve(__dirname, 'dist/index.html');
+      const notFound = resolve(__dirname, 'dist/404.html');
+      if (existsSync(index)) copyFileSync(index, notFound);
+    },
+  };
+}
+
 export default defineConfig({
   plugins: [
     react(),
+    cloudflareSpaFallback(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg'],

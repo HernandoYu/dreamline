@@ -26,6 +26,14 @@ npm run preview
 
 将 `dist/` 部署到任意静态托管（需 HTTPS 以便安装为 PWA）。
 
+### Cloudflare Pages
+
+- Build command: `npm run build`
+- Output directory: `dist`
+- Production branch: `main`
+- 请创建 **Pages** 项目（不要选 Workers）
+- 构建产物含 `404.html`（与 `index.html` 相同），用于 SPA 路由回退；**不要**使用 `public/_redirects` 的 `/* /index.html 200` 规则（会触发 Cloudflare 无限循环错误）
+
 ## 版本规划
 
 - **当前**：文字记梦 + 关联 + 解析问答存档
