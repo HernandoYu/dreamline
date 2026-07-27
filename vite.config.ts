@@ -22,7 +22,7 @@ export default defineConfig({
     cloudflareSpaFallback(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg'],
+      includeAssets: ['favicon.png', 'pwa-192.png', 'pwa-512.png'],
       manifest: {
         name: '梦笺',
         short_name: '梦笺',
@@ -38,17 +38,13 @@ export default defineConfig({
             src: 'pwa-192.png',
             sizes: '192x192',
             type: 'image/png',
+            purpose: 'any',
           },
           {
             src: 'pwa-512.png',
             sizes: '512x512',
             type: 'image/png',
-          },
-          {
-            src: 'pwa-512.png',
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'maskable',
+            purpose: 'any',
           },
         ],
       },
