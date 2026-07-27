@@ -15,7 +15,7 @@ export class DreamDatabase extends Dexie {
   settings!: EntityTable<AppSettings, 'id'>;
 
   constructor() {
-    super('dream-recorder');
+    super('dreamline');
     this.version(1).stores({
       dreams: 'id, date, createdAt, updatedAt, threadId, source',
       links: 'id, fromDreamId, toDreamId, type, createdAt',

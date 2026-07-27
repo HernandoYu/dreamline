@@ -6,7 +6,7 @@ import { CLARITY_LABELS, MOOD_LABELS } from '../types';
 import { todayKey } from '../utils/date';
 import { createId } from '../utils/id';
 
-const DRAFT_KEY = 'dream-recorder:draft';
+const DRAFT_KEY = 'dreamline:draft';
 
 interface Draft {
   title: string;
