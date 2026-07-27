@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+
+# Build
+dist/
+dev-dist/
+*.tsbuildinfo
+
+# Local toolchain (portable Node, etc.)
+.tools/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# Logs & caches
+*.log
+npm-debug.log*
+.vite/
+.cache/
+coverage/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Misc
+*.swp
+*.swo
+*~
