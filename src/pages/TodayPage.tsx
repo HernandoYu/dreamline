@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { db } from '../db';
 import type { Dream } from '../types';
-import { MOOD_LABELS } from '../types';
+import { CLARITY_LABELS, MOOD_LABELS, clarityTagClass, moodChipClass } from '../types';
 import { formatTime, previewText, todayKey } from '../utils/date';
 
 export function TodayPage() {
@@ -50,13 +50,19 @@ export function TodayPage() {
               key={dream.id}
               className="dream-card"
               to={`/dream/${dream.id}`}
+              state={{ from: '/' }}
             >
               <h3>{dream.title?.trim() || '无题'}</h3>
               <p>{previewText(dream.bodyRaw || '（尚未填写内容）')}</p>
               <div className="meta-row">
                 <span className="chip muted">{formatTime(dream.createdAt)}</span>
+                {dream.clarity && (
+                  <span className={clarityTagClass(dream.clarity)}>
+                    {CLARITY_LABELS[dream.clarity]}
+                  </span>
+                )}
                 {dream.mood.slice(0, 3).map((m) => (
-                  <span key={m} className="chip">
+                  <span key={m} className={moodChipClass(m)}>
                     {MOOD_LABELS[m]}
                   </span>
                 ))}

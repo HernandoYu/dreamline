@@ -1,14 +1,19 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { LinkDreamModal } from '../components/LinkDreamModal';
 import { db } from '../db';
 import type { Dream, DreamLink, InterpretSession } from '../types';
+import { getUserSummary } from '../types';
 import {
   CLARITY_LABELS,
   LINK_TYPE_LABELS,
   MOOD_LABELS,
+  clarityTagClass,
+  moodChipClass,
 } from '../types';
 import { formatDateLabel, formatTime, previewText } from '../utils/date';
+import { resolveDreamBackTo } from '../utils/nav';
+import type { DreamLocationState } from '../utils/nav';
 
 interface RelatedItem {
   link: DreamLink;
@@ -18,6 +23,9 @@ interface RelatedItem {
 export function DreamDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const backTo = resolveDreamBackTo(location.state);
+  const navState = (location.state as DreamLocationState | null) ?? undefined;
   const [dream, setDream] = useState<Dream | null | undefined>(undefined);
   const [related, setRelated] = useState<RelatedItem[]>([]);
   const [sessions, setSessions] = useState<InterpretSession[]>([]);
@@ -76,6 +84,12 @@ export function DreamDetailPage() {
     navigate('/', { replace: true });
   }
 
+  async function handleDeleteSession(sessionId: string) {
+    if (!window.confirm('确定删除这条解析记录？')) return;
+    await db.interpretSessions.delete(sessionId);
+    setSessions((prev) => prev.filter((s) => s.id !== sessionId));
+  }
+
   if (dream === undefined) {
     return (
       <main className="page">
@@ -98,18 +112,14 @@ export function DreamDetailPage() {
   return (
     <main className="page">
       <div className="top-bar">
-        <button
-          type="button"
-          className="icon-btn"
-          aria-label="返回"
-          onClick={() => navigate(-1)}
-        >
+        <Link className="icon-btn" to={backTo} aria-label="返回">
           ←
-        </button>
+        </Link>
         <h1>{dream.title?.trim() || '无题'}</h1>
         <Link
           className="icon-btn"
           to={`/dream/${dream.id}/edit`}
+          state={navState}
           aria-label="编辑"
         >
           ✎
@@ -120,10 +130,12 @@ export function DreamDetailPage() {
         <span className="chip muted">{formatDateLabel(dream.date)}</span>
         <span className="chip muted">{formatTime(dream.createdAt)}</span>
         {dream.clarity && (
-          <span className="chip">{CLARITY_LABELS[dream.clarity]}</span>
+          <span className={clarityTagClass(dream.clarity)}>
+            {CLARITY_LABELS[dream.clarity]}
+          </span>
         )}
         {dream.mood.map((m) => (
-          <span key={m} className="chip">
+          <span key={m} className={moodChipClass(m)}>
             {MOOD_LABELS[m]}
           </span>
         ))}
@@ -139,7 +151,11 @@ export function DreamDetailPage() {
         >
           关联
         </button>
-        <Link className="btn primary" to={`/dream/${dream.id}/interpret`}>
+        <Link
+          className="btn primary"
+          to={`/dream/${dream.id}/interpret`}
+          state={navState}
+        >
           开始解析
         </Link>
       </div>
@@ -154,6 +170,7 @@ export function DreamDetailPage() {
               key={link.id}
               className="link-item"
               to={`/dream/${other.id}`}
+              state={navState}
             >
               <span className="chip">{LINK_TYPE_LABELS[link.type]}</span>{' '}
               <strong>
@@ -183,21 +200,36 @@ export function DreamDetailPage() {
           </p>
         ) : (
           sessions.map((session) => (
-            <Link
-              key={session.id}
-              className="session-item"
-              to={`/dream/${dream.id}/interpret?session=${session.id}`}
-            >
-              <strong>
-                {session.status === 'done' ? '已完成' : '进行中'} ·{' '}
-                {formatTime(session.updatedAt)}
-              </strong>
-              {session.summary && (
-                <div style={{ color: 'var(--muted)', marginTop: 4 }}>
-                  {previewText(session.summary, 60)}
-                </div>
-              )}
-            </Link>
+            <div key={session.id} className="session-row">
+              <Link
+                className="session-item"
+                to={`/dream/${dream.id}/interpret?session=${session.id}`}
+                state={navState}
+              >
+                <strong>
+                  {session.status === 'done' ? '已完成' : '进行中'} ·{' '}
+                  {formatTime(session.updatedAt)}
+                </strong>
+                {getUserSummary(session) && (
+                  <div style={{ color: 'var(--muted)', marginTop: 4 }}>
+                    {previewText(getUserSummary(session)!, 60)}
+                  </div>
+                )}
+                {session.aiSummary && (
+                  <div style={{ color: 'var(--muted)', marginTop: 4 }}>
+                    AI：{previewText(session.aiSummary, 40)}
+                  </div>
+                )}
+              </Link>
+              <button
+                type="button"
+                className="session-delete"
+                aria-label="删除解析记录"
+                onClick={() => void handleDeleteSession(session.id)}
+              >
+                删除
+              </button>
+            </div>
           ))
         )}
       </section>

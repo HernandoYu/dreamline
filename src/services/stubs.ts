@@ -1,16 +1,9 @@
 import type { Dream, InterpretMessage } from '../types';
 
-/** A1: 语音转写占位 */
-export async function transcribeAudio(_blob: Blob): Promise<string> {
-  throw new Error('语音转写将在下一版本提供');
-}
-
-/** A2: LLM 解析结论占位 */
-export async function generateInterpretSummary(
-  _messages: InterpretMessage[],
-): Promise<string> {
-  throw new Error('AI 解析结论将在后续版本提供');
-}
+export {
+  generateInterpretQuestions,
+  generateInterpretSummary,
+} from './llm/interpret';
 
 /** B: 意象提炼占位 */
 export async function enrichDream(

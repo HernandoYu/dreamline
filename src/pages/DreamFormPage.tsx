@@ -1,11 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { db } from '../db';
 import type { Clarity, Mood } from '../types';
-import { CLARITY_LABELS, MOOD_LABELS } from '../types';
+import {
+  CLARITY_OPTIONS,
+  MOOD_OPTIONS,
+  CLARITY_LABELS,
+  MOOD_LABELS,
+  clarityChoiceClass,
+  moodChoiceClass,
+} from '../types';
 import { todayKey } from '../utils/date';
 import { createId } from '../utils/id';
-
+import type { DreamLocationState } from '../utils/nav';
 const DRAFT_KEY = 'dreamline:draft';
 
 interface Draft {
@@ -37,7 +44,8 @@ export function DreamFormPage() {
   const { id } = useParams();
   const isEdit = Boolean(id);
   const navigate = useNavigate();
-
+  const location = useLocation();
+  const navState = (location.state as DreamLocationState | null) ?? undefined;
   const [title, setTitle] = useState('');
   const [bodyRaw, setBodyRaw] = useState('');
   const [mood, setMood] = useState<Mood[]>([]);
@@ -111,7 +119,7 @@ export function DreamFormPage() {
           date,
           updatedAt: now,
         });
-        navigate(`/dream/${id}`, { replace: true });
+        navigate(`/dream/${id}`, { replace: true, state: navState });
       } else {
         const newId = createId('dream');
         await db.dreams.add({
@@ -127,7 +135,7 @@ export function DreamFormPage() {
           source: 'manual',
         });
         clearDraft();
-        navigate(`/dream/${newId}`, { replace: true });
+        navigate(`/dream/${newId}`, { replace: true, state: { from: '/' } });
       }
     } finally {
       setSaving(false);
@@ -145,7 +153,12 @@ export function DreamFormPage() {
   return (
     <main className="page">
       <div className="top-bar">
-        <Link className="icon-btn" to={isEdit ? `/dream/${id}` : '/'} aria-label="返回">
+        <Link
+          className="icon-btn"
+          to={isEdit ? `/dream/${id}` : '/'}
+          state={isEdit ? navState : undefined}
+          aria-label="返回"
+        >
           ←
         </Link>
         <h1>{isEdit ? '编辑梦境' : '记一个梦'}</h1>
@@ -185,11 +198,11 @@ export function DreamFormPage() {
       <div className="field">
         <label>情绪</label>
         <div className="choice-row">
-          {(Object.keys(MOOD_LABELS) as Mood[]).map((m) => (
+          {MOOD_OPTIONS.map((m) => (
             <button
               key={m}
               type="button"
-              className={`choice${mood.includes(m) ? ' on' : ''}`}
+              className={moodChoiceClass(m, mood.includes(m))}
               onClick={() => toggleMood(m)}
             >
               {MOOD_LABELS[m]}
@@ -201,11 +214,11 @@ export function DreamFormPage() {
       <div className="field">
         <label>清晰度</label>
         <div className="choice-row">
-          {(Object.keys(CLARITY_LABELS) as Clarity[]).map((c) => (
+          {CLARITY_OPTIONS.map((c) => (
             <button
               key={c}
               type="button"
-              className={`choice${clarity === c ? ' on' : ''}`}
+              className={clarityChoiceClass(c, clarity === c)}
               onClick={() => setClarity(clarity === c ? undefined : c)}
             >
               {CLARITY_LABELS[c]}

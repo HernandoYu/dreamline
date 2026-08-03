@@ -14,12 +14,39 @@
 
 ## [Unreleased]
 
-### 计划中
+---
 
-- 语音转写（A1）
-- LLM 解析结论（A2）
-- 意象图谱 / 梦线（B）
-- 对话模式（C）
+## [0.2.0] - 2026-08-03
+
+### Added
+
+- 设置页：启用 AI、Base URL、Model、API Key、测试连接（默认 DeepSeek）
+- 单梦解析可选 LLM 出题（过短 / 未开启 / 失败时回退默认三题）
+- 解析页可生成 AI 对照小结（与「我的想法」分字段存储）；三题同页作答，答完即可生成
+- 提示词配置：`src/config/llm-prompts.json`；装配 `src/services/llm/prompts.ts`
+- 梦境详情：解析记录支持单条删除
+- 情绪新增「愤怒」「孤独」；情绪标签按类型上色，清晰度改用虚线标记（详情 / 今日 / 时间线）
+- 开发文档迁入 `docs/`，新增根目录 `AGENTS.md`
+
+### Changed
+
+- IndexedDB Schema **1 → 2**：`InterpretSession` 增 `questions` / `questionSource` / `userSummary` / `aiSummary` / `aiMeta`（旧 `summary` 迁移到 `userSummary`）
+- 导出 JSON 格式 **1 → 2**；Markdown 导出含 AI 小结；导出说明提示 JSON 可能含 API Key
+- AI 对照小结提示词改为收束结论、不以开放问题结尾（`interpret-summary@2`）
+- 详情返回按来源回到今日或时间线；解析返回详情使用 `replace`，避免误回解析页
+- 收敛 `README.md` 为简介与 Quick Start
+
+### Fixed
+
+- 修复「开始解析」在开发态 Strict Mode / 等 LLM 出题期间重复创建多条进行中记录
+- 修复设置页 Toast 因页面 transform 滚出视口而不可见；测试连接增加页内状态提示
+
+### 技术说明
+
+- 应用版本：`0.2.0`
+- IndexedDB Schema：`2`
+- 导出 JSON 格式：`2`
+- 浏览器直连用户配置的 OpenAI 兼容接口；Key 存 IndexedDB，无自建业务后端
 
 ---
 
@@ -60,5 +87,6 @@
 - 数据仅存于浏览器本地，无后端、无账号
 - 推荐托管：Cloudflare Pages（Build：`npm run build`，Output：`dist/`；创建 Pages 项目，不要选 Workers）
 
-[Unreleased]: https://github.com/HernandoYu/dreamline/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/HernandoYu/dreamline/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/HernandoYu/dreamline/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/HernandoYu/dreamline/releases/tag/v0.1.0

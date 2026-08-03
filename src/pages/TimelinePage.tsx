@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { db } from '../db';
 import type { Dream } from '../types';
-import { MOOD_LABELS } from '../types';
+import { CLARITY_LABELS, MOOD_LABELS, clarityTagClass, moodChipClass } from '../types';
 import { formatDateLabel, formatTime, previewText } from '../utils/date';
 
 export function TimelinePage() {
@@ -62,6 +62,7 @@ export function TimelinePage() {
                   key={dream.id}
                   className="dream-card"
                   to={`/dream/${dream.id}`}
+                  state={{ from: '/timeline' }}
                 >
                   <h3>{dream.title?.trim() || '无题'}</h3>
                   <p>{previewText(dream.bodyRaw || '（空）')}</p>
@@ -69,8 +70,13 @@ export function TimelinePage() {
                     <span className="chip muted">
                       {formatTime(dream.createdAt)}
                     </span>
+                    {dream.clarity && (
+                      <span className={clarityTagClass(dream.clarity)}>
+                        {CLARITY_LABELS[dream.clarity]}
+                      </span>
+                    )}
                     {dream.mood.slice(0, 2).map((m) => (
-                      <span key={m} className="chip">
+                      <span key={m} className={moodChipClass(m)}>
                         {MOOD_LABELS[m]}
                       </span>
                     ))}

@@ -68,7 +68,17 @@ button {
 
 .page {
   padding-top: 20px;
-  animation: rise 0.35s ease both;
+  /* 勿对 .page 保留 transform：否则内部 position:fixed 的 toast 会贴在整页底部，滚出视口 */
+  animation: page-in 0.35s ease both;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes rise {
@@ -180,6 +190,77 @@ button {
 .chip.muted {
   background: rgba(255, 255, 255, 0.05);
   color: var(--muted);
+}
+
+/* 情绪：按气质上色（仍保持深色底上的低饱和） */
+.chip.mood-calm {
+  background: rgba(126, 168, 148, 0.2);
+  color: #a8c9b8;
+}
+.chip.mood-warm {
+  background: rgba(224, 176, 122, 0.22);
+  color: #e8c49a;
+}
+.chip.mood-joy {
+  background: rgba(214, 178, 74, 0.22);
+  color: #e6c96a;
+}
+.chip.mood-sad {
+  background: rgba(110, 148, 186, 0.22);
+  color: #9bb6d4;
+}
+.chip.mood-lonely {
+  background: rgba(120, 132, 168, 0.24);
+  color: #a8b0cc;
+}
+.chip.mood-anxious {
+  background: rgba(210, 148, 90, 0.22);
+  color: #e0b07a;
+}
+.chip.mood-fear {
+  background: rgba(186, 120, 150, 0.22);
+  color: #d4a0b8;
+}
+.chip.mood-angry {
+  background: rgba(210, 100, 90, 0.24);
+  color: #e09088;
+}
+.chip.mood-confused {
+  background: rgba(100, 156, 156, 0.22);
+  color: #8fc4c4;
+}
+.chip.mood-absurd {
+  background: rgba(168, 140, 110, 0.22);
+  color: #cbb396;
+}
+
+/* 清晰度：非胶囊，虚线底边标记 */
+.clarity-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 2px 3px;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  background: transparent;
+  border: none;
+  border-bottom: 1px dashed rgba(238, 243, 247, 0.35);
+  border-radius: 0;
+}
+
+.clarity-tag.clarity-clear {
+  color: #a8c9b8;
+  border-bottom-color: rgba(126, 168, 148, 0.55);
+}
+
+.clarity-tag.clarity-fuzzy {
+  color: #cbb396;
+  border-bottom-color: rgba(224, 176, 122, 0.45);
+}
+
+.clarity-tag.clarity-fragment {
+  color: #a8b0cc;
+  border-bottom-color: rgba(120, 132, 168, 0.5);
 }
 
 .empty {
@@ -310,6 +391,74 @@ button {
   color: var(--accent);
 }
 
+/* 表单情绪：未选淡边，选中用对应色 */
+.choice.choice-mood.mood-calm.on {
+  background: rgba(126, 168, 148, 0.22);
+  color: #a8c9b8;
+}
+.choice.choice-mood.mood-warm.on {
+  background: rgba(224, 176, 122, 0.24);
+  color: #e8c49a;
+}
+.choice.choice-mood.mood-joy.on {
+  background: rgba(214, 178, 74, 0.24);
+  color: #e6c96a;
+}
+.choice.choice-mood.mood-sad.on {
+  background: rgba(110, 148, 186, 0.24);
+  color: #9bb6d4;
+}
+.choice.choice-mood.mood-lonely.on {
+  background: rgba(120, 132, 168, 0.26);
+  color: #a8b0cc;
+}
+.choice.choice-mood.mood-anxious.on {
+  background: rgba(210, 148, 90, 0.24);
+  color: #e0b07a;
+}
+.choice.choice-mood.mood-fear.on {
+  background: rgba(186, 120, 150, 0.24);
+  color: #d4a0b8;
+}
+.choice.choice-mood.mood-angry.on {
+  background: rgba(210, 100, 90, 0.26);
+  color: #e09088;
+}
+.choice.choice-mood.mood-confused.on {
+  background: rgba(100, 156, 156, 0.24);
+  color: #8fc4c4;
+}
+.choice.choice-mood.mood-absurd.on {
+  background: rgba(168, 140, 110, 0.24);
+  color: #cbb396;
+}
+
+/* 表单清晰度：方角 + 虚线框，与情绪胶囊区分 */
+.choice.choice-clarity {
+  border-radius: 10px;
+  border-style: dashed;
+  min-width: 4.5rem;
+  justify-content: center;
+}
+
+.choice.choice-clarity.clarity-clear.on {
+  background: rgba(126, 168, 148, 0.16);
+  border-color: rgba(126, 168, 148, 0.55);
+  color: #a8c9b8;
+}
+
+.choice.choice-clarity.clarity-fuzzy.on {
+  background: rgba(224, 176, 122, 0.14);
+  border-color: rgba(224, 176, 122, 0.5);
+  color: #cbb396;
+}
+
+.choice.choice-clarity.clarity-fragment.on {
+  background: rgba(120, 132, 168, 0.16);
+  border-color: rgba(120, 132, 168, 0.55);
+  color: #a8b0cc;
+}
+
 .btn-row {
   display: flex;
   gap: 10px;
@@ -373,12 +522,50 @@ button {
   display: block;
   padding: 10px 0;
   border-top: 1px solid var(--line);
+  flex: 1;
+  min-width: 0;
 }
 
 .link-item:first-of-type,
-.session-item:first-of-type {
+.session-row:first-of-type .session-item {
   border-top: none;
   padding-top: 0;
+}
+
+.session-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.session-row:first-of-type {
+  border-top: none;
+}
+
+.session-row .session-item {
+  border-top: none;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.session-row:first-of-type .session-item {
+  padding-top: 0;
+}
+
+.session-delete {
+  flex-shrink: 0;
+  margin-top: 10px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  color: var(--danger);
+  background: rgba(224, 122, 122, 0.12);
+  border: 1px solid rgba(224, 122, 122, 0.28);
+}
+
+.session-row:first-of-type .session-delete {
+  margin-top: 0;
 }
 
 .modal-backdrop {
@@ -454,6 +641,11 @@ button {
   margin: 0 0 18px;
 }
 
+.question-inline {
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+
 .disclaimer {
   margin-top: 16px;
   padding: 12px 14px;
@@ -483,9 +675,12 @@ button {
 
 .toast {
   position: fixed;
-  left: 50%;
+  left: 16px;
+  right: 16px;
   bottom: calc(var(--nav-h) + 16px);
-  transform: translateX(-50%);
+  margin: 0 auto;
+  max-width: 448px;
+  width: fit-content;
   background: #223044;
   border: 1px solid var(--line);
   color: var(--ink);
@@ -493,5 +688,21 @@ button {
   border-radius: 999px;
   font-size: 0.85rem;
   z-index: 50;
-  animation: rise 0.2s ease both;
+  animation: page-in 0.2s ease both;
+  text-align: center;
+}
+
+.settings-status {
+  margin: 10px 0 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.settings-status.ok {
+  color: var(--ok);
+}
+
+.settings-status.err {
+  color: var(--danger);
 }

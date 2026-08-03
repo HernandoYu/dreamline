@@ -30,9 +30,6 @@ Desktop.ini
 .vscode/*
 !.vscode/extensions.json
 
-# Local docs (not tracked)
-.doc/
-
 # Misc
 *.swp
 *.swo

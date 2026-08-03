@@ -1,5 +1,10 @@
 import { db } from '../db';
-import { MOOD_LABELS, CLARITY_LABELS, LINK_TYPE_LABELS } from '../types';
+import {
+  MOOD_LABELS,
+  CLARITY_LABELS,
+  LINK_TYPE_LABELS,
+  getUserSummary,
+} from '../types';
 
 function downloadBlob(filename: string, blob: Blob) {
   const url = URL.createObjectURL(blob);
@@ -22,7 +27,7 @@ export async function exportJson() {
 
   const payload = {
     exportedAt: new Date().toISOString(),
-    version: 1,
+    version: 2,
     dreams,
     links,
     threads,
@@ -31,7 +36,7 @@ export async function exportJson() {
   };
 
   downloadBlob(
-    `dreamline-${payload.exportedAt.slice(0, 10)}.json`,
+    'dreamline-' + payload.exportedAt.slice(0, 10) + '.json',
     new Blob([JSON.stringify(payload, null, 2)], {
       type: 'application/json',
     }),
@@ -47,14 +52,14 @@ export async function exportMarkdown() {
 
   for (const dream of dreams) {
     const title = dream.title?.trim() || '无题';
-    parts.push(`## ${dream.date} · ${title}\n`);
+    parts.push('## ' + dream.date + ' · ' + title + '\n');
     if (dream.mood.length) {
       parts.push(
-        `情绪：${dream.mood.map((m) => MOOD_LABELS[m]).join('、')}`,
+        '情绪：' + dream.mood.map((m) => MOOD_LABELS[m]).join('、'),
       );
     }
     if (dream.clarity) {
-      parts.push(`清晰度：${CLARITY_LABELS[dream.clarity]}`);
+      parts.push('清晰度：' + CLARITY_LABELS[dream.clarity]);
     }
     parts.push('');
     parts.push(dream.bodyRaw.trim() || '（空）');
@@ -70,7 +75,12 @@ export async function exportMarkdown() {
           link.fromDreamId === dream.id ? link.toDreamId : link.fromDreamId;
         const other = dreams.find((d) => d.id === otherId);
         parts.push(
-          `- [${LINK_TYPE_LABELS[link.type]}] ${other?.date ?? ''} ${other?.title || other?.bodyRaw.slice(0, 24) || otherId}`,
+          '- [' +
+            LINK_TYPE_LABELS[link.type] +
+            '] ' +
+            (other?.date ?? '') +
+            ' ' +
+            (other?.title || other?.bodyRaw.slice(0, 24) || otherId),
         );
       }
       parts.push('');
@@ -81,10 +91,14 @@ export async function exportMarkdown() {
       parts.push('### 解析问答');
       for (const msg of session.messages) {
         const who = msg.role === 'system' ? '问' : '答';
-        parts.push(`**${who}**：${msg.content}`);
+        parts.push('**' + who + '**：' + msg.content);
       }
-      if (session.summary) {
-        parts.push(`**我的想法**：${session.summary}`);
+      const userSummary = getUserSummary(session);
+      if (userSummary) {
+        parts.push('**我的想法**：' + userSummary);
+      }
+      if (session.aiSummary) {
+        parts.push('**AI 对照小结**：' + session.aiSummary);
       }
       parts.push('');
     }
@@ -93,7 +107,7 @@ export async function exportMarkdown() {
   }
 
   downloadBlob(
-    `dreamline-${new Date().toISOString().slice(0, 10)}.md`,
+    'dreamline-' + new Date().toISOString().slice(0, 10) + '.md',
     new Blob([parts.join('\n')], { type: 'text/markdown;charset=utf-8' }),
   );
 }
